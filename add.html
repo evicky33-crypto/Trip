@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vayana – Trip for Jolly Friends</title>
+<meta name="claude:search" content="Vayana (Trip for Jolly Friends) is a group expense splitter for trips and tours with a shared common fund that shrinks as expenses are added. Add people, log who paid and how it was split (equally or custom amounts), and see who owes whom with the fewest payments. Clean card layout with light and dark themes; similar to Splitwise.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f6f7fb;--card:#fff;--tx:#1b1d2a;--mu:#6b7085;--ac:#5b5bd6;--ac2:#eceafd;--bd:#e3e5ee;--pos:#12805c;--neg:#c2410c}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13141c;--card:#1d1f2b;--tx:#eceef7;--mu:#9a9fb5;--ac:#8b8bf0;--ac2:#2a2c45;--bd:#2c2f40;--pos:#4ade9b;--neg:#fb9b6a}}
+:root[data-theme="dark"]{--bg:#13141c;--card:#1d1f2b;--tx:#eceef7;--mu:#9a9fb5;--ac:#8b8bf0;--ac2:#2a2c45;--bd:#2c2f40;--pos:#4ade9b;--neg:#fb9b6a}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.w{max-width:680px;margin:0 auto;padding:16px}
+header{display:flex;align-items:center;justify-content:space-between;margin:4px 0 14px}
+h1{margin:0;font-size:28px;letter-spacing:-.5px}h1 span{color:var(--ac)}
+.sub{color:var(--mu);font-size:13px;margin-top:-2px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:14px}
+h2{font-size:16px;margin:0 0 10px}
+input,select,button{font:inherit;color:var(--tx)}
+input,select{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:9px 10px;width:100%;min-width:0}
+button{border:0;border-radius:10px;padding:9px 14px;background:var(--ac);color:#fff;font-weight:600;cursor:pointer}
+button.g{background:var(--ac2);color:var(--ac)}button.x{background:transparent;color:var(--mu);padding:4px 8px}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.row>button{flex:0 0 auto}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{background:var(--ac2);color:var(--ac);border-radius:99px;padding:4px 6px 4px 12px;font-weight:600;display:flex;align-items:center;gap:2px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+label.l{display:block;color:var(--mu);font-size:12px;margin:0 0 3px}
+.seg{display:flex;background:var(--bg);border-radius:10px;padding:3px;border:1px solid var(--bd)}
+.seg button{flex:1;background:transparent;color:var(--mu);padding:7px}.seg button.on{background:var(--ac);color:#fff}
+.who{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--bd)}
+.who:last-child{border:0}.who .n{flex:1}.who input[type=checkbox]{width:20px;height:20px;accent-color:var(--ac)}
+.who input[type=number]{width:96px}
+.ex{padding:10px 0;border-bottom:1px solid var(--bd);display:flex;gap:10px;align-items:flex-start}
+.ex:last-child{border:0}.ex .m{flex:1}.ex .t{font-weight:600}.ex .d{color:var(--mu);font-size:12.5px}
+.amt{font-weight:700;white-space:nowrap}
+.pos{color:var(--pos)}.neg{color:var(--neg)}
+.mu{color:var(--mu);font-size:13px}.empty{color:var(--mu);text-align:center;padding:10px}
+.tbl{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 6px;text-align:right;border-bottom:1px solid var(--bd);white-space:nowrap}th:first-child,td:first-child{text-align:left}th{color:var(--mu);font-weight:600;font-size:12px}
+.set{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--bd)}.set:last-child{border:0}
+.err{color:var(--neg);font-size:13px;margin-top:6px;min-height:18px}
+.tot{display:flex;gap:8px}.tot div{flex:1;background:var(--ac2);border-radius:12px;padding:10px;text-align:center}.tot b{display:block;font-size:19px;color:var(--ac)}
+.back{display:inline-block;color:var(--ac);text-decoration:none;font-weight:600;margin:0 0 10px}
+.summary-link{display:flex;justify-content:flex-end;margin:0 0 10px}
+.summary-link a{display:inline-block;text-align:center;background:var(--card);color:var(--ac);border:1px solid var(--bd);text-decoration:none;font-weight:600;border-radius:10px;padding:8px 10px}
+</style>
+</head>
+<body>
+<div class="w">
+<div class="summary-link"><a href="index.html">← Back to summary</a></div>
+<header><div><h1>Vaya<span>na</span></h1><div class="sub">Trip for Jolly Friends</div></div>
+<div class="row" style="flex:0 0 auto"><select id="cur" style="width:76px"></select></div></header>
+
+<div class="card"><h2>1 · Who's on the trip?</h2>
+<div class="row"><input id="pn" placeholder="Add a name" maxlength="30"><button id="pa">Add</button></div>
+<div class="chips" id="chips"></div>
+<h2 style="margin-top:16px">Initial amount each person paid</h2><div class="mu" style="margin-bottom:6px">The common pot everyone put in at the start. Expenses paid from it reduce what’s left.</div><div class="row"><input id="fa" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Same amount for all"><button class="g" id="fall">Apply to all</button></div><div id="fund" style="margin-top:6px"></div></div>
+
+<div class="card"><h2>2 · Add an expense</h2>
+<div class="grid">
+<div style="grid-column:1/3"><label class="l">What for</label><input id="et" placeholder="Dinner, bus tickets, hotel…" maxlength="60"></div>
+<div><label class="l">Amount</label><input id="ea" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></div>
+<div><label class="l">Paid by</label><select id="ep"></select></div>
+<div><label class="l">Category</label><select id="ec"><option>🍽 Food</option><option>🏨 Stay</option><option>🚌 Transport</option><option>🎟 Tickets</option><option>🛍 Shopping</option><option>✨ Other</option></select></div>
+<div><label class="l">Date</label><input id="ed" type="date"></div>
+</div>
+<label class="l" style="margin-top:12px">How is it split?</label>
+<div class="seg"><button id="m1" class="on">Equally</button><button id="m2">Custom amounts</button></div>
+<div class="row" id="allrow" style="margin-top:8px"><span class="mu" id="slabel"></span><button class="g" id="sall">Everyone</button><button class="g" id="snone">Nobody</button></div><div id="sp" style="margin-top:4px"></div>
+<div class="mu" id="sinfo"></div>
+<div class="err" id="err"></div>
+<button id="add" style="width:100%">Add expense</button></div>
+
+<div class="card"><h2>3 · Who owes whom</h2><div id="settle"></div></div>
+<div class="card"><h2>Balances in detail</h2><div class="tbl" id="bal"></div></div>
+<div class="card"><h2>Expenses</h2><div id="list"></div></div>
+<div class="card"><div class="row"><button class="g" id="copy">Copy summary</button><button class="g" id="reset">Start over</button></div><div class="mu" id="msg" style="margin-top:8px"></div></div>
+<div class="mu" style="text-align:center;padding-bottom:20px">Saved on this phone/browser only. Use Copy summary to share. Keep this page link private.</div>
+</div>
+
+<script>
+const CUR=["$","€","£","₹","¥","৳","฿","₩","R$","Rs"];
+let S={cur:"$",people:[],ex:[]};
+let mode="eq",sel={},cust={},delArm=null,resetArm=false;
+let db=null,usingDb=false;
+const $=id=>document.getElementById(id);
+const lsSave=()=>{try{localStorage.setItem("viki",JSON.stringify(S))}catch(e){}};
+function fail(e){$("msg").textContent="Couldn’t save that change ("+((e&&e.code)||"error")+"). Check your connection and try again."}
+function put(k,o){if(!usingDb){lsSave();return}db.collection(k).doc(o.id).set(o).catch(fail)}
+function drop(k,id){if(!usingDb){lsSave();return}db.collection(k).doc(id).delete().catch(fail)}
+function putCur(){if(!usingDb){lsSave();return}db.doc("settings/main").set({cur:S.cur}).catch(fail)}
+function connect(){
+ $("msg").textContent="Loading your saved trip…";
+ db.collection("people").onSnapshot(s=>{S.people=s.docs.map(d=>({...d.data()})).sort((a,b)=>(a.ts||0)-(b.ts||0));S.people.forEach(p=>{if(sel[p.id]===undefined)sel[p.id]=true});render()},fail);
+ db.collection("expenses").onSnapshot(s=>{S.ex=s.docs.map(d=>d.data()).sort((a,b)=>(b.ts||0)-(a.ts||0));$("msg").textContent="";render()},fail);
+ db.doc("settings/main").onSnapshot(s=>{if(s.exists&&s.data().cur){S.cur=s.data().cur;$("cur").value=S.cur;render()}},fail);
+}
+const uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const c2=n=>Math.round(n*100);
+const fm=c=>(c<0?"-":"")+S.cur+(Math.abs(c)/100).toFixed(2);
+const nm=id=>{if(id==="fund")return"Common fund";const p=S.people.find(p=>p.id===id);return p?p.name:"?"};
+$("ed").value=new Date().toISOString().slice(0,10);
+$("cur").innerHTML=CUR.map(c=>`<option ${c===S.cur?"selected":""}>${c}</option>`).join("");
+$("cur").onchange=e=>{S.cur=e.target.value;putCur();render()};
+
+function addPerson(){const v=$("pn").value.trim();if(!v)return;
+ if(S.people.some(p=>p.name.toLowerCase()===v.toLowerCase())){$("pn").value="";return}
+ const p={id:uid(),name:v,ts:Date.now()};S.people.push(p);sel[p.id]=true;$("pn").value="";put("people",p);render();$("pn").focus()}
+$("pa").onclick=addPerson;$("pn").onkeydown=e=>{if(e.key==="Enter")addPerson()};
+function rmPerson(id){if(S.ex.some(x=>x.payer===id||id in x.split)){$("msg").textContent="Can’t remove someone who is part of an expense. Delete those expenses first.";return}
+ S.people=S.people.filter(p=>p.id!==id);delete sel[id];drop("people",id);render()}
+$("m1").onclick=()=>{mode="eq";render()};$("m2").onclick=()=>{mode="cu";render()};
+
+function readSplit(total){ // returns {id:cents} or error string
+ const ids=S.people.filter(p=>sel[p.id]).map(p=>p.id);
+ if(mode==="eq"){if(!ids.length)return"Pick at least one person to split between.";
+  const b=Math.floor(total/ids.length);let r=total-b*ids.length;const o={};
+  ids.forEach(i=>{o[i]=b+(r>0?1:0);if(r>0)r--});return o}
+ const o={};let s=0;S.people.forEach(p=>{const v=c2(parseFloat(cust[p.id])||0);if(v>0){o[p.id]=v;s+=v}});
+ if(!Object.keys(o).length)return"Enter each person’s share.";
+ if(s!==total)return"Shares add up to "+fm(s)+" but the total is "+fm(total)+".";return o}
+
+$("add").onclick=()=>{
+ const t=$("et").value.trim(),a=c2(parseFloat($("ea").value)||0),p=$("ep").value;
+ if(S.people.length<2){$("err").textContent="Add at least two people first.";return}
+ if(!t){$("err").textContent="Say what the expense was for.";return}
+ if(a<=0){$("err").textContent="Enter an amount above zero.";return}
+ if(p==="fund"&&calc().ti<=0){$("err").textContent="Enter the initial amounts first, or choose who paid.";return}
+ const sp=readSplit(a);if(typeof sp==="string"){$("err").textContent=sp;return}
+ const x={id:uid(),title:t,amount:a,payer:p,cat:$("ec").value,date:$("ed").value,split:sp,ts:Date.now()};S.ex.unshift(x);put("expenses",x);S.people.forEach(q=>sel[q.id]=true);
+ $("et").value="";$("ea").value="";cust={};$("err").textContent="";render()};
+
+function calc(){const net={},paid={},owed={};let fs=0,ti=0;S.people.forEach(p=>{const i=p.init||0;ti+=i;net[p.id]=i;paid[p.id]=i;owed[p.id]=0});
+ S.ex.forEach(x=>{if(x.payer==="fund")fs+=x.amount;else if(x.payer in paid){paid[x.payer]+=x.amount;net[x.payer]+=x.amount}
+  for(const k in x.split){if(k in owed){owed[k]+=x.split[k];net[k]-=x.split[k]}}});
+ const F=ti-fs;net.fund=-F;const cr=[],de=[];for(const k in net){if(net[k]>0)cr.push([k,net[k]]);else if(net[k]<0)de.push([k,-net[k]])}
+ cr.sort((a,b)=>b[1]-a[1]);de.sort((a,b)=>b[1]-a[1]);const tx=[];let i=0,j=0;
+ while(i<cr.length&&j<de.length){const m=Math.min(cr[i][1],de[j][1]);tx.push({f:de[j][0],t:cr[i][0],a:m});
+  cr[i][1]-=m;de[j][1]-=m;if(!cr[i][1])i++;if(!de[j][1])j++}
+ return{net,paid,owed,tx,F,ti,fs}}
+
+function render(){
+ const P=S.people;$("allrow").style.display=mode==="eq"&&P.length?"flex":"none";$("slabel").textContent="Tick everyone included in this expense";$("fund").innerHTML=P.length?P.map(p=>`<div class="who"><span class="n">${esc(p.name)}</span><input type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" data-i="${p.id}" value="${p.init?(p.init/100):""}"></div>`).join(""):'<div class="empty">Add people first.</div>';$("m1").className=mode==="eq"?"on":"";$("m2").className=mode==="cu"?"on":"";
+ $("chips").innerHTML=P.length?P.map(p=>`<span class="chip">${esc(p.name)}<button class="x" data-r="${p.id}" aria-label="Remove">✕</button></span>`).join(""):'<span class="mu">Add everyone who’ll share costs (about 10 works great).</span>';
+ const cp=$("ep").value;$("ep").innerHTML='<option value="fund">Common fund</option>'+P.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("");if(cp)$("ep").value=cp;
+ $("sp").innerHTML=P.length?P.map(p=>{if(sel[p.id]===undefined)sel[p.id]=true;
+  return`<div class="who"><span class="n">${esc(p.name)}</span>`+(mode==="eq"?`<input type="checkbox" data-s="${p.id}" ${sel[p.id]?"checked":""}>`:`<input type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" data-c="${p.id}" value="${cust[p.id]??""}">`)+`</div>`}).join(""):'<div class="empty">Add people above first.</div>';
+ sInfo();
+ const C=calc(),tot=S.ex.reduce((s,x)=>s+x.amount,0);
+ $("settle").innerHTML=(S.ex.length||C.ti>0?`<div class="tot"><div><b>${fm(tot)}</b><span class="mu">Total spent</span></div>${C.ti>0?'<div><b>'+fm(C.F)+'</b><span class="mu">Fund left of '+fm(C.ti)+'</span></div>':'<div><b>'+(P.length?fm(Math.round(tot/P.length)):fm(0))+'</b><span class="mu">Average each</span></div>'}</div><div style="height:8px"></div>`:"")+
+  (C.tx.length&&S.ex.length?C.tx.map(t=>`<div class="set"><span><b>${esc(nm(t.f))}</b> pays <b>${esc(nm(t.t))}</b></span><span class="amt">${fm(t.a)}</span></div>`).join(""):`<div class="empty">${S.ex.length?"All settled 🎉":"No expenses yet."}</div>`);
+ $("bal").innerHTML=P.length?`<table><tr><th>Person</th><th>Put in</th><th>Share</th><th>Net</th></tr>`+P.map(p=>{const n=C.net[p.id];return`<tr><td>${esc(p.name)}</td><td>${fm(C.paid[p.id])}</td><td>${fm(C.owed[p.id])}</td><td class="amt ${n>0?"pos":n<0?"neg":""}">${n>0?"+":""}${fm(n)}</td></tr>`}).join("")+`</table><div class="mu" style="margin-top:6px">Net = initial amount + anything paid personally − their share. Positive = gets money back, negative = owes.</div>`:'<div class="empty">—</div>';
+ $("list").innerHTML=S.ex.length?S.ex.map(x=>`<div class="ex"><div class="m"><div class="t">${esc(x.cat)} · ${esc(x.title)}</div><div class="d">${esc(nm(x.payer))} paid · ${esc(x.date||"")} · split ${Object.keys(x.split).length} way${Object.keys(x.split).length>1?"s":""}</div><div class="d">${Object.keys(x.split).map(k=>esc(nm(k))+" "+fm(x.split[k])).join(", ")}</div>${(()=>{const o=S.people.filter(q=>!(q.id in x.split));return o.length?'<div class="d">Not included: '+o.map(q=>esc(q.name)).join(", ")+'</div>':''})()}</div><div><div class="amt">${fm(x.amount)}</div><button class="x" data-d="${x.id}">${delArm===x.id?"Tap to confirm":"Delete"}</button></div></div>`).join(""):'<div class="empty">Nothing here yet.</div>';
+ $("reset").textContent=resetArm?"Tap again to erase all":"Start over"}
+
+function sInfo(){const a=c2(parseFloat($("ea").value)||0);let t="";
+ if(a>0){if(mode==="eq"){const n=S.people.filter(p=>sel[p.id]).length;if(n)t="Each pays about "+fm(Math.round(a/n))}
+  else{const s=S.people.reduce((s,p)=>s+c2(parseFloat(cust[p.id])||0),0);t="Assigned "+fm(s)+" of "+fm(a)+" · left "+fm(a-s)}}
+ $("sinfo").textContent=t}
+$("ea").oninput=sInfo;
+
+document.addEventListener("click",e=>{const r=e.target.closest("[data-r]"),d=e.target.closest("[data-d]");
+ if(r)rmPerson(r.dataset.r);
+ if(d){if(delArm===d.dataset.d){S.ex=S.ex.filter(x=>x.id!==delArm);drop("expenses",delArm);delArm=null}else delArm=d.dataset.d;render()}});
+document.addEventListener("change",e=>{if(e.target.dataset.s){sel[e.target.dataset.s]=e.target.checked;sInfo()}
+ if(e.target.dataset.i){const p=S.people.find(q=>q.id===e.target.dataset.i);if(p){p.init=c2(parseFloat(e.target.value)||0);put("people",p);render()}}});
+document.addEventListener("input",e=>{if(e.target.dataset.c){cust[e.target.dataset.c]=e.target.value;sInfo()}});
+
+$("reset").onclick=()=>{if(!resetArm){resetArm=true;render();return}S.people.forEach(p=>drop("people",p.id));S.ex.forEach(x=>drop("expenses",x.id));S={cur:S.cur,people:[],ex:[]};sel={};cust={};resetArm=false;if(!usingDb)lsSave();render()};
+$("copy").onclick=async()=>{const C=calc();let t="Vayana – Trip for Jolly Friends\n";
+ S.ex.slice().reverse().forEach(x=>t+=`• ${x.title}: ${fm(x.amount)} (paid by ${nm(x.payer)})\n`);
+ if(C.ti>0)t+="\nFund left: "+fm(C.F)+" of "+fm(C.ti)+"\n";t+="\nWho pays whom:\n"+(C.tx.length?C.tx.map(x=>`${nm(x.f)} → ${nm(x.t)}: ${fm(x.a)}`).join("\n"):"All settled");
+ try{await navigator.clipboard.writeText(t);$("msg").textContent="Summary copied."}catch(err){$("msg").textContent="Couldn’t copy automatically. Select and copy from the lists above."}};
+render();
+$("sall").onclick=()=>{S.people.forEach(p=>sel[p.id]=true);render()};
+$("snone").onclick=()=>{S.people.forEach(p=>sel[p.id]=false);render()};
+$("fall").onclick=()=>{const v=c2(parseFloat($("fa").value)||0);if(!v)return;S.people.forEach(p=>{p.init=v;put("people",p)});$("fa").value="";render()};
+(async()=>{
+ try{const c=await claude.use("db");if(c){db=c;usingDb=true;connect();return}}catch(e){}
+ try{const r=localStorage.getItem("viki");if(r){S=JSON.parse(r)}else{S={"cur": "₹", "people": [{"id": "ohclo4p", "name": "Vicky", "init": 700000, "ts": 1000}, {"id": "3vtcjrw", "name": "Vimal", "init": 700000, "ts": 1001}, {"id": "en8gjj2", "name": "Govindharaj", "init": 700000, "ts": 1002}, {"id": "7u39fpb", "name": "Murugan B", "init": 700000, "ts": 1003}, {"id": "eevye3r", "name": "Murugan A", "init": 700000, "ts": 1004}, {"id": "mz8bcy0", "name": "Prakash", "init": 700000, "ts": 1005}, {"id": "ktq36xa", "name": "Gokul", "init": 700000, "ts": 1006}, {"id": "sve0m31", "name": "Thaniga", "init": 700000, "ts": 1007}, {"id": "pcji27z", "name": "Parasu", "init": 700000, "ts": 1008}, {"id": "foucxev", "name": "Jain", "init": 700000, "ts": 1009}, {"id": "dbp25l8", "name": "Manikandan", "init": 700000, "ts": 1010}], "ex": [{"id": "go1nquq", "title": "Vayanad stay - Advance paid", "amount": 300000, "payer": "fund", "cat": "🍽 Food", "date": "2026-12-18", "split": {"ohclo4p": 27273, "3vtcjrw": 27273, "en8gjj2": 27273, "7u39fpb": 27273, "eevye3r": 27273, "mz8bcy0": 27273, "ktq36xa": 27273, "sve0m31": 27273, "pcji27z": 27272, "foucxev": 27272, "dbp25l8": 27272}, "ts": 2000}]}}$("cur").value=S.cur;render()}catch(e){}
+})();
+</script>
+</body>
+</html>
